@@ -1,0 +1,43 @@
+# Custom alert rules for the Fernway backend. The "release: monitoring"
+# label is required — it's how the kube-prometheus-stack Helm chart's
+# Prometheus instance discovers this PrometheusRule automatically.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: fernway-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: fernway-backend
+      rules:
+        - alert: FernwayBackendDown
+          expr: up{job="fernway-backend"} == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Fernway backend pod is down"
+            description: "{{ $labels.instance }} has been unreachable for more than 2 minutes."
+
+        - alert: FernwayHighErrorRate
+          expr: |
+            sum(rate(http_request_duration_seconds_count{status_code=~"5.."}[5m]))
+            /
+            sum(rate(http_request_duration_seconds_count[5m])) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Fernway backend error rate above 5%"
+            description: "More than 5% of requests have returned 5xx errors over the last 5 minutes."
+
+        - alert: FernwayNoTraffic
+          expr: sum(rate(http_request_duration_seconds_count[10m])) == 0
+          for: 10m
+          labels:
+            severity: info
+          annotations:
+            summary: "No traffic reaching the Fernway backend"
+            description: "Zero requests in the last 10 minutes — check the load balancer/ingress is reachable."

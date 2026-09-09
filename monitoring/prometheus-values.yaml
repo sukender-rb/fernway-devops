@@ -26,3 +26,35 @@ grafana:
   adminPassword: "REMOVED"
   service:
     type: LoadBalancer
+    annotations:
+      # Without this, the AWS Load Balancer Controller defaults new
+      # LoadBalancer-type Services to internal-only (private IPs,
+      # unreachable from your browser).
+      service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+
+alertmanager:
+  alertmanagerSpec:
+    # Mounts the gmail-app-password Secret's "password" key at
+    # /etc/alertmanager/secrets/gmail-app-password/password — referenced
+    # below via smtp_auth_password_file, so the real password never sits
+    # in this file or in Git.
+    secrets:
+      - gmail-app-password
+  config:
+    global:
+      smtp_smarthost: "smtp.gmail.com:587"
+      smtp_from: "sukenderreddybheemreddy@gmail.com"
+      smtp_auth_username: "sukenderreddybheemreddy@gmail.com"
+      smtp_auth_password_file: /etc/alertmanager/secrets/gmail-app-password/password
+      smtp_require_tls: true
+    route:
+      receiver: "gmail-notifications"
+      group_by: ["alertname"]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 3h
+    receivers:
+      - name: "gmail-notifications"
+        email_configs:
+          - to: "sukenderreddybheemreddy@gmail.com"
+            send_resolved: true
