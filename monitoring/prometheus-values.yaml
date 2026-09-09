@@ -1,0 +1,28 @@
+# Custom values for kube-prometheus-stack — adds scraping of the Fernway
+# backend's own /metrics endpoint on top of the chart's cluster-level defaults.
+prometheus:
+  prometheusSpec:
+    additionalScrapeConfigs:
+      - job_name: "fernway-backend"
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: ["fernway"]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: true
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)
+          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            action: replace
+            regex: ([^:]+)(?::\d+)?;(\d+)
+            replacement: $1:$2
+            target_label: __address__
+
+grafana:
+  adminPassword: "REMOVED"
+  service:
+    type: LoadBalancer
