@@ -25,9 +25,11 @@ resource "aws_key_pair" "jenkins" {
   public_key = tls_private_key.jenkins.public_key_openssh
 }
 
+# Saved to ~/.ssh on your machine, OUTSIDE the repo. It used to be saved
+# next to these .tf files, which is how it accidentally got committed to Git.
 resource "local_sensitive_file" "jenkins_private_key" {
   content         = tls_private_key.jenkins.private_key_pem
-  filename        = "${path.module}/fernway-jenkins-key.pem"
+  filename        = pathexpand("~/.ssh/${var.cluster_name}-jenkins-key.pem")
   file_permission = "0600"
 }
 

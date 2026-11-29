@@ -23,7 +23,14 @@ prometheus:
             target_label: __address__
 
 grafana:
-  adminPassword: "REMOVED"
+  # The admin login comes from a Kubernetes Secret, never from this file.
+  # Create it once before installing the chart:
+  #   kubectl create secret generic grafana-admin -n monitoring \
+  #     --from-literal=admin-user=admin --from-literal=admin-password='<choose-one>'
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
   service:
     type: LoadBalancer
     annotations:

@@ -18,7 +18,7 @@ scrape_configs:
         namespaces:
           names: ["fernway"]
     # Only scrape pods that opted in via the annotations set in
-    # k8s/backend-deployment.yaml — avoids scraping every pod in the namespace.
+    # k8s/base/backend-deployment.yaml — avoids scraping every pod in the namespace.
     relabel_configs:
       - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
         action: keep

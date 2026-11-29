@@ -12,8 +12,10 @@ export const options = {
   ],
 };
 
-// Replace with your actual ingress address
-const BASE_URL = 'http://k8s-fernway-fernwayi-58ef839848-184183160.eu-west-1.elb.amazonaws.com';
+// Pass the ingress address when you run it, e.g.:
+//   k6 run -e BASE_URL=http://<your-alb-address> loadtest.js
+const BASE_URL = __ENV.BASE_URL;
+if (!BASE_URL) throw new Error('Set BASE_URL, e.g. k6 run -e BASE_URL=http://<alb> loadtest.js');
 
 export default function () {
   http.get(`${BASE_URL}/`);

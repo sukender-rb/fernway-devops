@@ -12,3 +12,9 @@ dist/
 
 # Real k8s secrets should never be committed as plain files
 k8s/secret.yaml
+
+# Private keys and Terraform leftovers must never be committed
+*.pem
+*.key
+plan-output*.txt
+.terraform.tfstate.lock.info
