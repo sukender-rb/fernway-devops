@@ -34,6 +34,21 @@ aws sts get-caller-identity          # confirms it's working
 
 Install: Terraform CLI, `kubectl`, `helm` (helm is only needed if you want to run helm commands yourself — Terraform's helm provider handles the ALB controller install for you).
 
+## Step 0 — Bootstrap (once per AWS account)
+
+`terraform/bootstrap/` creates the S3 bucket that stores Terraform state for
+every environment, plus a monthly budget alert. Run it once:
+
+```bash
+cd terraform/bootstrap
+cp terraform.tfvars.example terraform.tfvars   # put your email in it
+terraform init
+terraform plan
+terraform apply
+```
+
+It prints `state_bucket_name` — you need that for the next step.
+
 ## Setup
 
 ```bash
@@ -47,7 +62,7 @@ export TF_VAR_db_password="something-long-and-random"   # PowerShell: $env:TF_VA
 ## Run it
 
 ```bash
-terraform init      # downloads providers + the VPC/EKS/IAM modules
+terraform init -backend-config="bucket=<state_bucket_name>"   # first time only; later just `terraform init`
 terraform validate   # catches syntax errors before anything touches AWS
 terraform plan        # READ THIS OUTPUT before applying — always
 terraform apply        # takes 15-20 minutes, mostly waiting on the EKS control plane

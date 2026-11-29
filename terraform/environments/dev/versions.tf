@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.7.0"
+  required_version = ">= 1.10.0" # needed for S3 use_lockfile
 
   required_providers {
     aws = {
@@ -24,16 +24,18 @@ terraform {
     }
   }
 
-  # Local state to start. Once this works, switch to an S3 backend so
-  # state is shared (and locked) instead of living only on your laptop:
-  #
-  # backend "s3" {
-  #   bucket         = "fernway-terraform-state"
-  #   key            = "dev/terraform.tfstate"
-  #   region         = "eu-west-1"
-  #   dynamodb_table = "fernway-terraform-locks"
-  #   encrypt        = true
-  # }
+  # State lives in S3 (created by terraform/bootstrap), not on your laptop.
+  # The bucket name is NOT written here because it contains your AWS account
+  # id; you pass it once when you run `terraform init`:
+  #   terraform init -backend-config="bucket=<state_bucket_name output>"
+  # use_lockfile = true makes Terraform put a small lock file next to the
+  # state while it runs, so two `apply`s can never run at the same time.
+  backend "s3" {
+    key          = "dev/terraform.tfstate"
+    region       = "eu-west-1"
+    encrypt      = true
+    use_lockfile = true
+  }
 }
 
 provider "aws" {
